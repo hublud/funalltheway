@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { TopAdBanner } from "@/components/ads/TopAdBanner";
 import { Header } from "@/components/layout/Header";
@@ -77,12 +78,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6341969366587067"
-          crossOrigin="anonymous"
-        />
         {/* Google tag (gtag.js) */}
         <script
           async
@@ -122,6 +117,14 @@ export default function RootLayout({
 
         {/* Site Footer */}
         <Footer />
+
+        {/* Google AdSense (loaded after hydration to prevent <head> DOM mismatch) */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6341969366587067"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
