@@ -478,6 +478,7 @@ export default function ArticleDetailsPage({ params }: ArticlePageProps) {
         {(() => {
           const additionalMedia = (article.mediaList || []).filter((m) => {
             if (!m || !m.url || m.url === article.image) return false;
+            if (m.url.length < 15 || m.url.includes("placeholder") || m.url.includes("1x1") || m.url.includes("blank.gif")) return false;
             // Never treat YouTube video URLs, MP3 audio, or streaming links as photo attachments
             if (
               m.url === article.videoUrl ||
@@ -505,7 +506,7 @@ export default function ArticleDetailsPage({ params }: ArticlePageProps) {
           if (additionalMedia.length === 0) return null;
 
           return (
-            <div className="space-y-4 my-8 p-4 sm:p-6 bg-slate-50 rounded-2xl border border-slate-200">
+            <div id="attached-media-gallery-section" className="space-y-4 my-8 p-4 sm:p-6 bg-slate-50 rounded-2xl border border-slate-200">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                   <Images className="w-4 h-4 text-blue-600" />
@@ -539,9 +540,20 @@ export default function ArticleDetailsPage({ params }: ArticlePageProps) {
                           alt={`${article.title} - Media ${idx + 1}`}
                           className="w-full max-h-[380px] object-contain"
                           onError={(e) => {
-                            // Automatically hide broken image container
-                            const parent = (e.currentTarget as HTMLElement).closest('.rounded-xl');
-                            if (parent) (parent as HTMLElement).style.display = 'none';
+                            // Automatically hide broken card and entire section if empty
+                            const card = (e.currentTarget as HTMLElement).closest('.rounded-xl');
+                            if (card) {
+                              (card as HTMLElement).style.display = 'none';
+                              const container = document.getElementById('attached-media-gallery-section');
+                              if (container) {
+                                const visibleCards = Array.from(container.querySelectorAll('.rounded-xl')).filter(
+                                  (el) => (el as HTMLElement).style.display !== 'none'
+                                );
+                                if (visibleCards.length === 0) {
+                                  container.style.display = 'none';
+                                }
+                              }
+                            }
                           }}
                         />
                       )}

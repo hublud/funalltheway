@@ -120,10 +120,30 @@ class DataStore {
 
   private async fetchFromSupabase() {
     try {
-      const { data: dbArticles, error: artErr } = await this.supabase
-        .from("articles")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const pageSize = 1000;
+      let allRows: any[] = [];
+      let from = 0;
+      let artErr: any = null;
+
+      while (true) {
+        const { data: batch, error } = await this.supabase
+          .from("articles")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          artErr = error;
+          break;
+        }
+        if (!batch || batch.length === 0) break;
+
+        allRows = allRows.concat(batch);
+        if (batch.length < pageSize) break;
+        from += pageSize;
+      }
+
+      const dbArticles = allRows;
 
       if (!artErr && dbArticles && dbArticles.length > 0) {
         this.articles = dbArticles.map((row: any) => {
